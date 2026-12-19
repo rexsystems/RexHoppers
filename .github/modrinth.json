@@ -1,0 +1,15 @@
+{
+  "title": "RexHoppers",
+  "slug": "rexhoppers",
+  "summary": "Upgradeable hoppers for Paper, Purpur and Folia: chunk, mob, farm and fast hoppers with storage, filters, wireless links and auto-sell. Built to cut lag, not add it.",
+  "categories": [
+    "technology",
+    "storage"
+  ],
+  "loaders": [
+    "paper",
+    "purpur",
+    "folia"
+  ],
+  "min_game_version": "1.21"
+}
