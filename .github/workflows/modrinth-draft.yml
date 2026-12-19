@@ -5,6 +5,9 @@ name: Modrinth Draft
 # Never submits the project for review. Needs the MODRINTH_TOKEN secret.
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ '.github/workflows/modrinth-draft.yml' ]
 
 concurrency:
   group: modrinth-draft-${{ github.ref }}
