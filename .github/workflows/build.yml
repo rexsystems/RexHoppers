@@ -7,6 +7,11 @@ on:
       - 'LICENSE'
   pull_request:
   workflow_dispatch:
+    inputs:
+      export_jar:
+        description: 'Also print the jar as base64 in the log (for copying it where artifact downloads are blocked)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,3 +40,14 @@ jobs:
         with:
           name: RexHoppers
           path: target/RexHoppers-*.jar
+
+      - name: Print jar as base64
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.export_jar }}
+        run: |
+          JAR=$(ls target/RexHoppers-*.jar | head -n1)
+          echo "JAR_NAME=$(basename "$JAR")"
+          echo "JAR_SHA256=$(sha256sum "$JAR" | cut -d' ' -f1)"
+          echo "----BEGIN JAR----"
+          base64 -w 0 "$JAR"
+          echo
+          echo "----END JAR----"
