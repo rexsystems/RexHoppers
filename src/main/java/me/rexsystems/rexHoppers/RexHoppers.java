@@ -46,7 +46,7 @@ import java.util.concurrent.TimeUnit;
 public final class RexHoppers extends JavaPlugin {
 
     /** bStats plugin id. 0 keeps metrics off until an id is registered on bstats.org. */
-    private static final int BSTATS_PLUGIN_ID = 0;
+    private static final int BSTATS_PLUGIN_ID = 36154;
 
     private static volatile RexHoppers instance;
 
