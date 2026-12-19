@@ -1,0 +1,113 @@
+# Hopper types. Give them with /rh give <player> <type> [level] [amount],
+# or sell them through a shop or crate that runs that command.
+#
+# collect:  NONE   only what a normal hopper gets (items on top, containers above)
+#           CHUNK  the whole chunk the hopper is in
+#           RADIUS a sphere around the hopper, size set by each level's radius
+# capture:  how a collecting hopper grabs items before they ever touch the ground
+#           ITEM_SPAWN   any item that appears (farms, dispensers, block drops, explosions)
+#           MOB_DEATH    drops of mobs that die in the area
+#           BLOCK_BREAK  drops of blocks broken in the area
+# per-chunk-limit: how many of this type one chunk can hold. 0 means no limit.
+# default-filter: filter a freshly placed hopper starts with. Players can change it.
+#
+# Levels: any key you leave out is copied from the level below, except cost.
+#   transfer-amount    items moved per push
+#   transfer-interval  ticks between pushes (20 ticks = 1 second; a normal hopper is 1 item per 8 ticks)
+#   storage            items the hopper holds besides its 5 normal slots
+#   links              containers it can send items to, anywhere within link-range blocks
+#   filter-slots       entries in the filter and in the destroyed-items list
+#   radius             pickup radius for RADIUS hoppers
+#   sell-multiplier    multiplies the sell price when this hopper sells
+#   auto-sell / auto-smelt / xp / pull   features this level unlocks
+#   cost               money (Vault), xp-levels and/or item + item-amount to reach this level
+#
+# Item names and lore can use: {level} {max_level} {storage} {speed} {links} {radius}
+
+types:
+  upgraded:
+    display: '<gradient:#ffd27f:#ff9f1c><bold>Upgraded Hopper</bold></gradient>'
+    glow: true
+    lore:
+      - '<gray>A faster hopper with its own storage,'
+      - '<gray>filters and wireless links.'
+      - ''
+      - '<gray>Level: <white>{level}<dark_gray>/{max_level}'
+      - '<gray>Speed: <white>{speed} items/s'
+      - '<gray>Storage: <white>{storage}'
+      - '<gray>Links: <white>{links}'
+    collect: NONE
+    capture: []
+    per-chunk-limit: 0
+    levels:
+      1: { transfer-amount: 1, transfer-interval: 4, storage: 640, links: 1, link-range: 16, filter-slots: 9, pull: true }
+      2: { transfer-amount: 2, transfer-interval: 4, storage: 1280, links: 2, link-range: 24, cost: { money: 5000 } }
+      3: { transfer-amount: 4, transfer-interval: 4, storage: 2560, links: 3, link-range: 32, filter-slots: 18, auto-smelt: true, cost: { money: 15000 } }
+      4: { transfer-amount: 8, transfer-interval: 4, storage: 5120, links: 4, link-range: 48, cost: { money: 40000 } }
+      5: { transfer-amount: 16, transfer-interval: 4, storage: 10240, links: 6, link-range: 64, filter-slots: 27, auto-sell: true, cost: { money: 100000, xp-levels: 30 } }
+
+  chunk:
+    display: '<gradient:#ffb347:#ff5e00><bold>Chunk Hopper</bold></gradient>'
+    glow: true
+    lore:
+      - '<gray>Takes every item in its chunk before'
+      - '<gray>it touches the ground. No more item lag.'
+      - ''
+      - '<gray>Level: <white>{level}<dark_gray>/{max_level}'
+      - '<gray>Storage: <white>{storage}'
+      - '<gray>Speed: <white>{speed} items/s'
+      - '<gray>Links: <white>{links}'
+    collect: CHUNK
+    capture: [ITEM_SPAWN, MOB_DEATH, BLOCK_BREAK]
+    per-chunk-limit: 1
+    levels:
+      1: { transfer-amount: 2, transfer-interval: 4, storage: 2560, links: 1, link-range: 16, filter-slots: 9, pull: false }
+      2: { transfer-amount: 4, transfer-interval: 4, storage: 6400, links: 2, link-range: 24, cost: { money: 25000 } }
+      3: { transfer-amount: 8, transfer-interval: 4, storage: 12800, links: 3, link-range: 32, filter-slots: 18, auto-sell: true, cost: { money: 75000 } }
+      4: { transfer-amount: 16, transfer-interval: 4, storage: 32000, links: 4, link-range: 48, auto-smelt: true, sell-multiplier: 1.05, cost: { money: 200000 } }
+      5: { transfer-amount: 32, transfer-interval: 4, storage: 64000, links: 6, link-range: 64, filter-slots: 27, sell-multiplier: 1.1, cost: { money: 500000, xp-levels: 50 } }
+
+  mob:
+    display: '<gradient:#ff6b6b:#c0392b><bold>Mob Hopper</bold></gradient>'
+    glow: true
+    lore:
+      - '<gray>Catches mob drops and their experience'
+      - '<gray>in its chunk. Made for mob farms.'
+      - ''
+      - '<gray>Level: <white>{level}<dark_gray>/{max_level}'
+      - '<gray>Storage: <white>{storage}'
+      - '<gray>Links: <white>{links}'
+    collect: CHUNK
+    capture: [MOB_DEATH]
+    per-chunk-limit: 1
+    levels:
+      1: { transfer-amount: 2, transfer-interval: 4, storage: 3200, links: 1, link-range: 16, filter-slots: 9, xp: true, pull: false }
+      2: { transfer-amount: 4, transfer-interval: 4, storage: 6400, links: 2, link-range: 24, cost: { money: 25000 } }
+      3: { transfer-amount: 8, transfer-interval: 4, storage: 12800, links: 3, link-range: 32, filter-slots: 18, auto-sell: true, cost: { money: 75000 } }
+      4: { transfer-amount: 16, transfer-interval: 4, storage: 32000, links: 4, link-range: 48, auto-smelt: true, sell-multiplier: 1.05, cost: { money: 200000 } }
+      5: { transfer-amount: 32, transfer-interval: 4, storage: 64000, links: 6, link-range: 64, filter-slots: 27, sell-multiplier: 1.1, cost: { money: 500000, xp-levels: 50 } }
+
+  farm:
+    display: '<gradient:#a8e063:#56ab2f><bold>Farm Hopper</bold></gradient>'
+    glow: true
+    lore:
+      - '<gray>Catches crops in its chunk: wheat, cane,'
+      - '<gray>cactus, melons, pumpkins and more.'
+      - ''
+      - '<gray>Level: <white>{level}<dark_gray>/{max_level}'
+      - '<gray>Storage: <white>{storage}'
+      - '<gray>Links: <white>{links}'
+    collect: CHUNK
+    capture: [ITEM_SPAWN, BLOCK_BREAK]
+    per-chunk-limit: 1
+    default-filter:
+      mode: WHITELIST
+      items: [WHEAT, WHEAT_SEEDS, CARROT, POTATO, POISONOUS_POTATO, BEETROOT, BEETROOT_SEEDS, SUGAR_CANE,
+              CACTUS, MELON_SLICE, PUMPKIN, MELON, BAMBOO, KELP, NETHER_WART, COCOA_BEANS, SWEET_BERRIES,
+              GLOW_BERRIES, CHORUS_FRUIT, SEA_PICKLE, BROWN_MUSHROOM, RED_MUSHROOM]
+    levels:
+      1: { transfer-amount: 2, transfer-interval: 4, storage: 3200, links: 1, link-range: 16, filter-slots: 27, pull: false }
+      2: { transfer-amount: 4, transfer-interval: 4, storage: 6400, links: 2, link-range: 24, cost: { money: 20000 } }
+      3: { transfer-amount: 8, transfer-interval: 4, storage: 12800, links: 3, link-range: 32, auto-sell: true, cost: { money: 60000 } }
+      4: { transfer-amount: 16, transfer-interval: 4, storage: 32000, links: 4, link-range: 48, sell-multiplier: 1.05, cost: { money: 150000 } }
+      5: { transfer-amount: 32, transfer-interval: 4, storage: 64000, links: 6, link-range: 64, filter-slots: 36, sell-multiplier: 1.1, cost: { money: 400000, xp-levels: 40 } }

@@ -1,0 +1,456 @@
+# RexHoppers by RexSystems
+# Hopper types and their levels are in hoppers.yml, sell prices in prices.yml.
+# Text uses MiniMessage (https://docs.advntr.dev/minimessage/format.html). & codes work too.
+config-version: 1
+
+storage:
+  # sqlite (one file, no setup) or mysql (MySQL or MariaDB, for big servers or shared hosting)
+  type: sqlite
+  table: rexhoppers_hoppers
+  # Changed hoppers are written in the background this often. Selling and taking items
+  # out are written right away, so a crash cannot give items back.
+  autosave-seconds: 30
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ''
+    parameters: 'useSSL=false&autoReconnect=true&characterEncoding=utf8'
+
+engine:
+  # Ticks between engine runs. Each hopper still moves items at its own level's speed.
+  # Only hoppers in loaded chunks do any work.
+  interval: 2
+  # Collecting hoppers also pick up loose items already lying in their area this often.
+  # Most items never touch the ground at all; this catches the rest. 0 turns it off.
+  sweep-seconds: 5
+  # Item stacker plugins (RoseStacker, WildStacker, UltimateStacker) keep big stacks in one
+  # item entity, which the sweep cannot read. The sweep turns itself off when one is
+  # installed unless this is true. Capturing items as they appear still works.
+  sweep-with-stackers: false
+  # How many different items one push tries before it gives up for this cycle.
+  max-kinds-per-push: 8
+
+collection:
+  # Items a player throws are left alone, so players can still drop things near a chunk hopper.
+  ignore-player-drops: true
+  # Items dropped when a player dies are left alone, so nobody loses their loot to a hopper.
+  ignore-player-death-drops: true
+  # Items another plugin reserved for one player are left alone.
+  ignore-owned-items: true
+
+limits:
+  # Hoppers one player can own in total. -1 means no limit.
+  # Permission rexhoppers.limit.<number> raises it, rexhoppers.limit.unlimited removes it.
+  default: 50
+  # Per type. Permission rexhoppers.limit.<type>.<number> raises it. Types not listed have no own limit.
+  per-type:
+    chunk: 6
+    mob: 6
+    farm: 6
+
+protection:
+  # Only the owner, trusted players and admins can break a hopper.
+  owner-only-break: true
+  # A hopper with items in its storage cannot be broken until it is emptied or sold out.
+  # Its level is kept on the dropped item either way.
+  require-empty-to-break: true
+  # Explosions never destroy RexHoppers.
+  explosion-proof: true
+
+selling:
+  # Auto-sell needs Vault and an economy plugin. Levels decide who has it (hoppers.yml).
+  enabled: true
+  # How often a hopper with auto-sell on sells what is in its storage.
+  interval-seconds: 60
+  # Where prices come from, first match wins:
+  #   REXSHOP      sell prices from RexShop
+  #   SHOPGUIPLUS  sell prices from ShopGUI+
+  #   ESSENTIALS   EssentialsX worth.yml
+  #   CONFIG       prices.yml
+  price-sources: [REXSHOP, SHOPGUIPLUS, ESSENTIALS, CONFIG]
+  # Prices are remembered this long, so dynamic shops are not asked every sale.
+  price-cache-seconds: 60
+  # Tell online owners what their hoppers earned.
+  summary:
+    enabled: true
+    # Earnings are added up and shown once per interval.
+    interval-seconds: 300
+    # chat, actionbar or none
+    display: chat
+
+smelting:
+  # Auto-smelt uses the server's own furnace recipes. Items listed here are never smelted.
+  never-smelt: [WET_SPONGE, CACTUS, KELP]
+
+xp:
+  # Mob hoppers with XP keep up to this many experience points.
+  max-stored: 5000000
+
+linking:
+  # Seconds a player has to click a container after choosing Add link.
+  timeout-seconds: 30
+  # A hopper can link to another RexHopper and send items straight into its storage.
+  allow-hopper-links: true
+  particles: true
+
+format:
+  # Money in menus and messages. {amount} is the number.
+  money: '$%amount%'
+  # 1.5K, 2.3M and so on for big numbers.
+  compact: true
+
+menus:
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: ' '
+  main:
+    title: '{type} <dark_gray>• <gray>Level {level}'
+    info:
+      name: '{type} <gray>Level {level}<dark_gray>/{max_level}'
+      lore:
+        - '<gray>Owner: <white>{owner}'
+        - '<gray>Location: <white>{location}'
+        - ''
+        - '<gray>Storage: <white>{stored}<dark_gray>/<white>{capacity} <dark_gray>({percent}%)'
+        - '<gray>Speed: <white>{speed} items/s'
+        - '<gray>Links: <white>{links}<dark_gray>/<white>{max_links}'
+        - '<gray>Collected: <white>{collected}'
+        - '<gray>Sold: <white>{sold} <dark_gray>for <green>{earned}'
+    upgrade:
+      material: EXPERIENCE_BOTTLE
+      name: '<gold><bold>Upgrade'
+      lore:
+        - '<gray>Level <white>{level} <dark_gray>→ <yellow>{next_level}'
+        - ''
+        - '{changes}'
+        - ''
+        - '<gray>Cost: {cost}'
+        - ''
+        - '<yellow>Click to upgrade'
+    upgrade-max:
+      material: NETHER_STAR
+      name: '<gold><bold>Max level'
+      lore:
+        - '<gray>This hopper cannot go higher.'
+    storage:
+      material: CHEST
+      name: '<yellow><bold>Storage'
+      lore:
+        - '<gray>Holds <white>{stored}<dark_gray>/<white>{capacity} <gray>items'
+        - '<gray>Kinds of items: <white>{kinds}'
+        - ''
+        - '<yellow>Click to open'
+    filter:
+      material: HOPPER
+      name: '<aqua><bold>Filter'
+      lore:
+        - '<gray>Mode: <white>{filter_mode}'
+        - '<gray>Items: <white>{filter_count}<dark_gray>/<white>{filter_slots}'
+        - '<gray>Destroyed items: <white>{void_count}<dark_gray>/<white>{filter_slots}'
+        - ''
+        - '<yellow>Click to edit'
+    filter-locked:
+      material: BARRIER
+      name: '<red><bold>Filter'
+      lore:
+        - '<gray>Unlocks at a higher level.'
+    links:
+      material: ENDER_PEARL
+      name: '<light_purple><bold>Links'
+      lore:
+        - '<gray>Send items to chests anywhere'
+        - '<gray>within <white>{link_range} <gray>blocks.'
+        - ''
+        - '<gray>Links: <white>{links}<dark_gray>/<white>{max_links}'
+        - ''
+        - '<yellow>Click to manage'
+    links-locked:
+      material: BARRIER
+      name: '<red><bold>Links'
+      lore:
+        - '<gray>Unlocks at a higher level.'
+    collect:
+      material: LODESTONE
+      name: '<green><bold>Collecting: {state}'
+      lore:
+        - '<gray>Takes items in {area}'
+        - '<gray>straight into storage.'
+        - ''
+        - '<yellow>Click to turn {opposite}'
+    auto-sell:
+      material: GOLD_INGOT
+      name: '<gold><bold>Auto-sell: {state}'
+      lore:
+        - '<gray>Sells storage every <white>{interval}<gray>.'
+        - '<gray>Price bonus: <white>x{multiplier}'
+        - ''
+        - '<yellow>Click to turn {opposite}'
+    auto-sell-locked:
+      material: BARRIER
+      name: '<red><bold>Auto-sell'
+      lore:
+        - '<gray>Unlocks at level <white>{unlock_level}<gray>.'
+    auto-smelt:
+      material: FURNACE
+      name: '<red><bold>Auto-smelt: {state}'
+      lore:
+        - '<gray>Ores, food and sand are smelted'
+        - '<gray>as they come in, for free.'
+        - ''
+        - '<yellow>Click to turn {opposite}'
+    auto-smelt-locked:
+      material: BARRIER
+      name: '<red><bold>Auto-smelt'
+      lore:
+        - '<gray>Unlocks at level <white>{unlock_level}<gray>.'
+    pull:
+      material: PISTON
+      name: '<blue><bold>Pull from above: {state}'
+      lore:
+        - '<gray>Takes items out of the container'
+        - '<gray>on top of the hopper.'
+        - ''
+        - '<yellow>Click to turn {opposite}'
+    xp:
+      material: EXPERIENCE_BOTTLE
+      name: '<green><bold>Stored XP'
+      lore:
+        - '<gray>Experience: <white>{xp} <gray>points'
+        - ''
+        - '<yellow>Click to take it'
+    sell:
+      material: EMERALD
+      name: '<green><bold>Sell now'
+      lore:
+        - '<gray>Storage is worth <green>{worth}'
+        - ''
+        - '<yellow>Click to sell everything'
+    buffer:
+      material: HOPPER_MINECART
+      name: '<gray><bold>Hopper slots'
+      lore:
+        - '<gray>Open the 5 normal hopper slots.'
+    trusted:
+      material: PLAYER_HEAD
+      name: '<white><bold>Trusted players'
+      lore:
+        - '<gray>They can open and use this hopper.'
+        - '{trusted}'
+        - ''
+        - '<gray>Add: <white>/rh trust <name>'
+        - '<gray>Remove: <white>/rh untrust <name>'
+        - '<dark_gray>(while looking at the hopper)'
+    close:
+      material: BARRIER
+      name: '<red>Close'
+  storage:
+    title: 'Storage <dark_gray>• <gray>{stored}/{capacity}'
+    entry:
+      name: '{item}'
+      lore:
+        - '<gray>Stored: <white>{amount}'
+        - '<gray>Worth: <green>{worth}'
+        - ''
+        - '<yellow>Left-click <gray>take a stack'
+        - '<yellow>Right-click <gray>take all that fits'
+        - '<yellow>Shift-click <gray>sell all of it'
+    previous:
+      material: ARROW
+      name: '<yellow>Previous page'
+    next:
+      material: ARROW
+      name: '<yellow>Next page'
+    back:
+      material: OAK_DOOR
+      name: '<yellow>Back'
+    sell-all:
+      material: EMERALD
+      name: '<green><bold>Sell everything'
+      lore:
+        - '<gray>Worth <green>{worth}'
+    empty:
+      material: LIGHT_GRAY_STAINED_GLASS_PANE
+      name: '<gray>Nothing stored yet'
+  filter:
+    title: '{list} <dark_gray>• <gray>{count}/{slots}'
+    entry:
+      lore:
+        - ''
+        - '<yellow>Click to remove'
+    locked:
+      material: BLACK_STAINED_GLASS_PANE
+      name: '<dark_gray>Locked'
+      lore:
+        - '<gray>Upgrade the hopper for more slots.'
+    open-slot:
+      material: LIGHT_GRAY_STAINED_GLASS_PANE
+      name: '<gray>Empty slot'
+      lore:
+        - '<gray>Click an item in your inventory'
+        - '<gray>to add it here. Your item stays yours.'
+    mode:
+      material: COMPARATOR
+      name: '<aqua><bold>Mode: {filter_mode}'
+      lore:
+        - '<gray>OFF: take everything'
+        - '<gray>WHITELIST: take only these'
+        - '<gray>BLACKLIST: take all but these'
+        - ''
+        - '<yellow>Click to change'
+    switch-void:
+      material: LAVA_BUCKET
+      name: '<red><bold>Destroyed items'
+      lore:
+        - '<gray>Items on this list are deleted'
+        - '<gray>when they come in, like trash.'
+        - ''
+        - '<yellow>Click to edit'
+    switch-filter:
+      material: HOPPER
+      name: '<aqua><bold>Filter list'
+      lore:
+        - '<yellow>Click to edit'
+    clear:
+      material: TNT
+      name: '<red>Clear this list'
+    back:
+      material: OAK_DOOR
+      name: '<yellow>Back'
+  links:
+    title: 'Links <dark_gray>• <gray>{links}/{max_links}'
+    entry:
+      material: CHEST
+      name: '<white>{location}'
+      lore:
+        - '<gray>Block: <white>{block}'
+        - '<gray>Distance: <white>{distance} blocks'
+        - '<gray>Status: {status}'
+        - ''
+        - '<yellow>Click to remove'
+    add:
+      material: LIME_DYE
+      name: '<green><bold>Add link'
+      lore:
+        - '<gray>Then click a chest, barrel, furnace'
+        - '<gray>or another RexHopper.'
+    full:
+      material: GRAY_DYE
+      name: '<gray>All link slots used'
+      lore:
+        - '<gray>Upgrade for more links.'
+    back:
+      material: OAK_DOOR
+      name: '<yellow>Back'
+
+messages:
+  prefix: '<dark_gray>[<gradient:#ffb347:#ff7a00>RexHoppers</gradient><dark_gray>] <gray>'
+  no-permission: '{prefix}<red>You do not have permission.'
+  players-only: '{prefix}<red>Only players can do that.'
+  unknown-type: '{prefix}<red>Unknown hopper type <white>{type}<red>. Types: <white>{types}'
+  unknown-player: '{prefix}<red>Player <white>{player} <red>is not online.'
+  invalid-number: '{prefix}<red><white>{value} <red>is not a valid number.'
+  given: '{prefix}Gave <white>{amount}x {type} <gray>(level {level}) to <white>{player}<gray>.'
+  received: '{prefix}You got <white>{amount}x {type} <gray>(level {level}).'
+  inventory-full-dropped: '{prefix}<yellow>Your inventory was full, so some hoppers were dropped at your feet.'
+  reloaded: '{prefix}Reloaded in <white>{ms}ms<gray>. Types: <white>{types}'
+  placed: '{prefix}Placed {type} <gray>(level {level}). Right-click it to open the menu.'
+  limit-reached: '{prefix}<red>You already have <white>{count}/{limit} <red>hoppers.'
+  type-limit-reached: '{prefix}<red>You already have <white>{count}/{limit} {type}<red>.'
+  chunk-limit-reached: '{prefix}<red>This chunk already has <white>{limit} {type}<red>.'
+  not-yours: '{prefix}<red>This hopper belongs to <white>{owner}<red>.'
+  broken: '{prefix}Picked up {type} <gray>(level {level}).'
+  storage-not-empty: '{prefix}<red>Empty or sell the storage first. It still holds <white>{stored} <red>items.'
+  removed-orphan: '{prefix}<yellow>A hopper at {location} was gone and has been removed.'
+  upgraded: '{prefix}<green>Upgraded to level <white>{level}<green>!'
+  upgrade-max: '{prefix}<red>This hopper is already at the max level.'
+  upgrade-cannot-afford: '{prefix}<red>You need {cost}<red> for this upgrade.'
+  upgrade-no-economy: '{prefix}<red>This upgrade costs money, but no economy plugin is installed.'
+  sold: '{prefix}Sold <white>{items} <gray>items for <green>{money}<gray>.'
+  sold-nothing: '{prefix}<red>Nothing in storage has a sell price.'
+  no-economy: '{prefix}<red>Selling needs Vault and an economy plugin.'
+  sell-summary: '{prefix}Your hoppers sold <white>{items} <gray>items for <green>{money} <gray>in the last {minutes} minutes.'
+  sell-summary-actionbar: '<green>+{money} <gray>from your hoppers'
+  took-items: '{prefix}Took <white>{amount}x {item}<gray>.'
+  inventory-full: '{prefix}<red>Your inventory is full.'
+  took-xp: '{prefix}Took <white>{xp} <gray>experience.'
+  no-xp: '{prefix}<red>There is no experience stored.'
+  filter-full: '{prefix}<red>All filter slots are used. Upgrade for more.'
+  filter-added: '{prefix}Added <white>{item}<gray>.'
+  link-start: '{prefix}Click a container within <white>{range} <gray>blocks to link it. <white>/rh cancel <gray>to stop.'
+  link-added: '{prefix}<green>Linked <white>{location}<green>.'
+  link-removed: '{prefix}Removed the link to <white>{location}<gray>.'
+  link-not-container: '{prefix}<red>That block cannot hold items.'
+  link-too-far: '{prefix}<red>That is <white>{distance} <red>blocks away. The limit is <white>{range}<red>.'
+  link-other-world: '{prefix}<red>Links must be in the same world.'
+  link-self: '{prefix}<red>A hopper cannot link to itself.'
+  link-exists: '{prefix}<red>That container is already linked.'
+  link-full: '{prefix}<red>All link slots are used. Upgrade for more.'
+  link-denied: '{prefix}<red>You cannot use that container.'
+  link-cancelled: '{prefix}Linking stopped.'
+  link-timeout: '{prefix}<yellow>Linking timed out.'
+  link-nothing: '{prefix}<red>You are not linking anything.'
+  trusted-added: '{prefix}<white>{player} <gray>can now use this hopper.'
+  trusted-removed: '{prefix}<white>{player} <gray>can no longer use this hopper.'
+  trusted-already: '{prefix}<red><white>{player} <red>is already trusted.'
+  trusted-not: '{prefix}<red><white>{player} <red>is not trusted.'
+  look-at-hopper: '{prefix}<red>Look at one of your RexHoppers first.'
+  set-level: '{prefix}Set the hopper to level <white>{level}<gray>.'
+  admin-removed: '{prefix}Removed the hopper. It is a normal hopper now.'
+  list-header: '{prefix}<white>{player} <gray>owns <white>{count} <gray>hoppers:'
+  list-entry: '<dark_gray> • {type} <gray>lvl {level} <dark_gray>at <white>{location} <dark_gray>({stored} stored)'
+  list-empty: '{prefix}<white>{player} <gray>has no hoppers.'
+  limits: '{prefix}Hoppers: <white>{count}<dark_gray>/<white>{limit}'
+  limits-type: '<dark_gray> • {type}<gray>: <white>{count}<dark_gray>/<white>{limit}'
+  stats: '{prefix}Hoppers: <white>{total} <gray>loaded, <white>{active} <gray>working in <white>{chunks} <gray>chunks. Engine: <white>{ms}ms <gray>per second.'
+  info: |-
+    {prefix}{type} <gray>level <white>{level}
+    <gray>Owner: <white>{owner} <dark_gray>| <gray>Stored: <white>{stored}/{capacity}
+    <gray>Links: <white>{links} <dark_gray>| <gray>Filter: <white>{filter_mode}
+  help:
+    - '<gradient:#ffb347:#ff7a00><bold>RexHoppers</bold></gradient>'
+    - '<white>/rh list <gray>your hoppers'
+    - '<white>/rh limits <gray>how many you can place'
+    - '<white>/rh trust <name> <gray>let a player use the hopper you look at'
+    - '<white>/rh untrust <name> <gray>take that back'
+    - '<white>/rh cancel <gray>stop linking'
+  admin-help:
+    - '<white>/rh give <player> <type> [level] [amount]'
+    - '<white>/rh list <player> <gray>any player''s hoppers'
+    - '<white>/rh info <gray>about the hopper you look at'
+    - '<white>/rh open <gray>open any hopper you look at'
+    - '<white>/rh setlevel <level> <gray>on the hopper you look at'
+    - '<white>/rh remove <gray>turn it back into a normal hopper'
+    - '<white>/rh stats <gray>engine numbers'
+    - '<white>/rh reload'
+  state-on: '<green>ON'
+  state-off: '<red>OFF'
+  word-on: 'on'
+  word-off: 'off'
+  area-chunk: 'this chunk'
+  area-radius: 'a {radius} block radius'
+  status-loaded: '<green>working'
+  status-unloaded: '<yellow>chunk not loaded'
+  status-missing: '<red>no container'
+  free: '<green>free'
+  cost-money: '<green>{money}'
+  cost-xp: '<aqua>{levels} XP levels'
+  cost-items: '<white>{amount}x {item}'
+  cost-separator: '<gray>, '
+  change-line: '<gray>{name}: <white>{from} <dark_gray>→ <green>{to}'
+  change-unlock: '<green>+ {name}'
+  stat-speed: 'Speed'
+  stat-storage: 'Storage'
+  stat-links: 'Links'
+  stat-range: 'Link range'
+  stat-filter: 'Filter slots'
+  stat-radius: 'Radius'
+  stat-multiplier: 'Sell bonus'
+  unlock-auto-sell: 'Auto-sell'
+  unlock-auto-smelt: 'Auto-smelt'
+  unlock-xp: 'XP collection'
+  unlock-pull: 'Pull from above'
+  list-filter: 'Filter'
+  list-void: 'Destroyed items'
+  nobody: '<dark_gray>nobody yet'

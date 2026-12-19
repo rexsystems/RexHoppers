@@ -1,0 +1,42 @@
+name: RexHoppers
+version: '${project.version}'
+main: me.rexsystems.rexHoppers.RexHoppers
+api-version: '1.21'
+folia-supported: true
+authors: [RexSystems]
+description: Upgradeable chunk, mob and farm hoppers with storage, filters, links and auto-sell
+website: https://rexsystems.me
+softdepend: [Vault, PlaceholderAPI, RexShop, ShopGUIPlus, Essentials, RoseStacker, WildStacker, UltimateStacker]
+
+commands:
+  rexhoppers:
+    description: RexHoppers commands
+    aliases: [rh, hoppers]
+    usage: /rh help
+
+permissions:
+  rexhoppers.*:
+    description: Everything in RexHoppers
+    default: op
+    children:
+      rexhoppers.use: true
+      rexhoppers.place: true
+      rexhoppers.admin: true
+  rexhoppers.use:
+    description: Use your own hoppers and /rh list, limits, trust, cancel
+    default: true
+  rexhoppers.place:
+    description: Place RexHoppers
+    default: true
+  rexhoppers.admin:
+    description: Give hoppers, open and break any hopper, reload, and no limits
+    default: op
+    children:
+      rexhoppers.bypass: true
+      rexhoppers.limit.unlimited: true
+  rexhoppers.bypass:
+    description: Open, change and break hoppers you do not own
+    default: op
+  rexhoppers.limit.unlimited:
+    description: No hopper limits
+    default: op
