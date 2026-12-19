@@ -37,8 +37,8 @@ public final class RexHopper {
     private int linkCursor;
 
     private boolean collect = true;
-    private boolean autoSell = true;
-    private boolean autoSmelt = true;
+    private boolean autoSell = false;
+    private boolean autoSmelt = false;
     private boolean pull = true;
 
     private long collected;

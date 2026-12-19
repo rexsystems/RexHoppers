@@ -32,8 +32,8 @@ public final class HopperCodec {
         List<String> voids = new ArrayList<>();
         List<String> links = new ArrayList<>();
         boolean collect = true;
-        boolean autoSell = true;
-        boolean autoSmelt = true;
+        boolean autoSell;
+        boolean autoSmelt;
         boolean pull = true;
         long collected;
         long sold;

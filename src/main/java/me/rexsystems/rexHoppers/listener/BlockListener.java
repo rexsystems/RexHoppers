@@ -24,7 +24,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Iterator;
 import java.util.List;
-import java.util.UUID;
 
 public final class BlockListener implements Listener {
 
@@ -109,23 +108,24 @@ public final class BlockListener implements Listener {
         HopperType type = settings.type(hopper.type());
         event.setDropItems(false);
         Location drop = block.getLocation().add(0.5, 0.5, 0.5);
-        // Drop the 5 normal slots ourselves and empty them, so nothing can drop twice.
-        BlockState state = block.getState(false);
-        if (state instanceof org.bukkit.block.Hopper hopperState) {
-            Inventory buffer = hopperState.getInventory();
-            for (ItemStack item : buffer.getContents()) {
-                if (item != null && !item.getType().isAir()) {
-                    block.getWorld().dropItemNaturally(drop, item.clone());
-                }
-            }
-            buffer.clear();
-        }
         plugin.removeHopper(hopper);
+        CollectListener.quietly(() -> {
+            // Drop the 5 normal slots ourselves and empty them, so nothing can drop twice.
+            BlockState state = block.getState(false);
+            if (state instanceof org.bukkit.block.Hopper hopperState) {
+                Inventory buffer = hopperState.getInventory();
+                for (ItemStack item : buffer.getContents()) {
+                    if (item != null && !item.getType().isAir()) {
+                        block.getWorld().dropItemNaturally(drop, item.clone());
+                    }
+                }
+                buffer.clear();
+            }
+            block.getWorld().dropItemNaturally(drop, type != null
+                    ? plugin.items().create(settings, type, hopper.level(), 1) : new ItemStack(Material.HOPPER));
+        });
         if (type != null) {
-            block.getWorld().dropItemNaturally(drop, plugin.items().create(settings, type, hopper.level(), 1));
             Messages.send(player, settings, "broken", Messages.vars("type", type.displayName(), "level", hopper.level()));
-        } else {
-            block.getWorld().dropItemNaturally(drop, new ItemStack(Material.HOPPER));
         }
     }
 
@@ -161,8 +161,8 @@ public final class BlockListener implements Listener {
             plugin.removeHopper(hopper);
             block.setType(Material.AIR);
             if (type != null) {
-                block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5),
-                        plugin.items().create(settings, type, hopper.level(), 1));
+                CollectListener.quietly(() -> block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5),
+                        plugin.items().create(settings, type, hopper.level(), 1)));
             }
         }
     }
@@ -176,9 +176,5 @@ public final class BlockListener implements Listener {
                 return;
             }
         }
-    }
-
-    static UUID id(Player player) {
-        return player.getUniqueId();
     }
 }

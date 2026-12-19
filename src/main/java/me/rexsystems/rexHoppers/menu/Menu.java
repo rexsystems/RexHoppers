@@ -101,7 +101,13 @@ public abstract class Menu implements InventoryHolder {
         if (material == null || !material.isItem() || material.isAir()) {
             material = Material.STONE;
         }
-        return named(new ItemStack(material), spec.name(), spec.lore(), values, spec.customModelData());
+        ItemStack item = named(new ItemStack(material), spec.name(), spec.lore(), values, spec.customModelData());
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.addItemFlags(ItemFlag.values());
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     @SuppressWarnings("deprecation")
@@ -120,7 +126,6 @@ public abstract class Menu implements InventoryHolder {
         if (customModelData > 0) {
             meta.setCustomModelData(customModelData);
         }
-        meta.addItemFlags(ItemFlag.values());
         item.setItemMeta(meta);
         return item;
     }

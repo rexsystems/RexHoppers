@@ -42,7 +42,21 @@ public final class CollectListener implements Listener {
     private static final ThreadLocal<long[]> RECENT_DEATH = new ThreadLocal<>();
     private static final long DEATH_WINDOW_NANOS = 100_000_000L;
 
+    /** Set while RexHoppers itself drops items (a broken hopper, a full inventory), so no hopper grabs them. */
+    private static final ThreadLocal<Boolean> QUIET = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     private final RexHoppers plugin;
+
+    /** Runs {@code action} with capturing off for this thread. */
+    public static void quietly(Runnable action) {
+        boolean before = QUIET.get();
+        QUIET.set(Boolean.TRUE);
+        try {
+            action.run();
+        } finally {
+            QUIET.set(before);
+        }
+    }
 
     public CollectListener(RexHoppers plugin) {
         this.plugin = plugin;
@@ -121,6 +135,9 @@ public final class CollectListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onItemSpawn(ItemSpawnEvent event) {
+        if (QUIET.get()) {
+            return;
+        }
         Item item = event.getEntity();
         Location location = item.getLocation();
         List<RexHopper> candidates = candidates(location, CaptureSource.ITEM_SPAWN);

@@ -127,7 +127,8 @@ public final class HoppersCommand implements TabExecutor {
                 left -= stack;
                 ItemStack item = plugin.items().create(settings, type, finalLevel, stack);
                 for (ItemStack rest : target.getInventory().addItem(item).values()) {
-                    target.getWorld().dropItemNaturally(target.getLocation(), rest);
+                    me.rexsystems.rexHoppers.listener.CollectListener.quietly(
+                            () -> target.getWorld().dropItemNaturally(target.getLocation(), rest));
                     dropped = true;
                 }
             }
