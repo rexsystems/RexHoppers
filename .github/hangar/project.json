@@ -1,0 +1,26 @@
+{
+  "name": "RexHoppers",
+  "repo": "rexsystems/RexHoppers",
+  "description": "Upgradeable chunk, mob and farm hoppers with storage, filters, links and auto-sell",
+  "category": "gameplay",
+  "keywords": [
+    "hoppers",
+    "chunkhopper",
+    "autosell",
+    "farm"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.21"
+  }
+}
